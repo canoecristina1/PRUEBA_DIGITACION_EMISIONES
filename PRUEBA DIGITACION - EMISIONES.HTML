@@ -1,0 +1,1886 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Evaluación de Digitación - Emisiones</title>
+  <style>
+    :root {
+      --sky-900: #0c4a6e;
+      --sky-800: #075985;
+      --sky-700: #0369a1;
+      --sky-600: #0284c7;
+      --sky-500: #0ea5e9;
+      --sky-200: #bae6fd;
+      --sky-100: #e0f2fe;
+      --sky-50: #f0f9ff;
+      --slate-900: #0f172a;
+      --slate-800: #1e293b;
+      --slate-600: #475569;
+      --border-soft: #cbd5e1;
+      --err-bg: #fce4e4;
+      --err-text: #991b1b;
+      --err-border: #e57373;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --ok-border: #4ade80;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--sky-50);
+      color: var(--slate-800);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Sky Blue Top Header */
+    .app-header {
+      background: linear-gradient(135deg, var(--sky-800) 0%, var(--sky-600) 100%);
+      color: #ffffff;
+      padding: 12px 18px;
+      box-shadow: 0 2px 8px rgba(3, 105, 161, 0.2);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-badge {
+      background-color: #ffffff;
+      color: var(--sky-800);
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 5px 9px;
+      border-radius: 5px;
+      letter-spacing: 0.4px;
+    }
+
+    .brand-titles h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .brand-titles p {
+      font-size: 0.8rem;
+      color: var(--sky-100);
+      margin-top: 2px;
+    }
+
+    .mode-chip {
+      background-color: var(--sky-200);
+      color: var(--sky-900);
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .candidate-field {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background-color: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      border-radius: 6px;
+      padding: 5px 10px;
+      flex: 1;
+      min-width: 260px;
+      max-width: 390px;
+    }
+
+    .candidate-field label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+      color: #ffffff;
+    }
+
+    .candidate-field input {
+      flex: 1;
+      padding: 5px 9px;
+      border-radius: 4px;
+      border: none;
+      background-color: #ffffff;
+      color: var(--slate-900);
+      font-size: 0.82rem;
+      outline: none;
+    }
+
+    .candidate-field input:focus {
+      box-shadow: 0 0 0 2px var(--sky-200);
+    }
+
+    .action-buttons {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .strict-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: var(--sky-700);
+      border: 1px solid var(--sky-200);
+      color: #ffffff;
+      padding: 6px 10px;
+      border-radius: 5px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 5px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      opacity: 0.94;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-amber {
+      background-color: #f59e0b;
+      color: #ffffff;
+    }
+
+    .btn-dark {
+      background-color: var(--slate-900);
+      color: #ffffff;
+    }
+
+    .btn-white {
+      background-color: #ffffff;
+      color: var(--sky-800);
+    }
+
+    .btn-danger {
+      background-color: #e11d48;
+      color: #ffffff;
+    }
+
+    .btn-sky {
+      background-color: var(--sky-600);
+      color: #ffffff;
+    }
+
+    .btn-sky-outline {
+      background-color: #ffffff;
+      color: var(--sky-800);
+      border: 1px solid var(--sky-500);
+    }
+
+    .btn-xs {
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      border-radius: 4px;
+    }
+
+    /* Pre-start instructions banner */
+    .prestart-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 8px 14px 0;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background-color: var(--sky-100);
+      border: 1px solid var(--sky-500);
+      color: var(--sky-900);
+      font-size: 0.82rem;
+      line-height: 1.4;
+    }
+
+    .prestart-banner.hidden {
+      display: none;
+    }
+
+    /* Non-blocking status notification bar */
+    .notice-bar {
+      display: none;
+      margin: 8px 14px 0;
+      padding: 8px 14px;
+      border-radius: 6px;
+      background-color: var(--sky-100);
+      border: 1px solid var(--sky-500);
+      color: var(--sky-900);
+      font-size: 0.82rem;
+      font-weight: 600;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .notice-bar.show {
+      display: flex;
+    }
+
+    .notice-bar.notice-approved {
+      background-color: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .notice-bar.notice-rejected {
+      background-color: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+
+    /* Three Clean Summary Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(220px, 1fr));
+      gap: 12px;
+      padding: 12px 14px 6px;
+    }
+
+    .kpi-card {
+      background-color: #ffffff;
+      border: 1px solid var(--sky-200);
+      border-radius: 8px;
+      padding: 12px 16px;
+      box-shadow: 0 1px 3px rgba(2, 132, 199, 0.05);
+    }
+
+    .kpi-title {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--sky-700);
+      margin-bottom: 6px;
+    }
+
+    .timer-flex {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .timer-readout {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .timer-main-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .start-time-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--sky-800);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-num {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--slate-900);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-num.errors-num {
+      color: #991b1b;
+    }
+
+    .kpi-sub-row {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .kpi-mini-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--slate-600);
+      display: block;
+    }
+
+    .kpi-mini-val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-mini-val.acc {
+      color: #166534;
+    }
+
+    .kpi-mini-val.err {
+      color: #991b1b;
+    }
+
+    .kpi-mini-val.blank {
+      color: #075985;
+    }
+
+    .timer-state {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--sky-700);
+    }
+
+    .timer-state.is-finalized {
+      color: #991b1b;
+    }
+
+    /* Workspace: Split view when Image Viewer is open (Image Left, Grid Right) */
+    .main-workspace {
+      display: flex;
+      flex: 1;
+      gap: 12px;
+      padding: 8px 14px 14px;
+      align-items: flex-start;
+    }
+
+    .main-workspace.split-view {
+      display: grid;
+      grid-template-columns: minmax(320px, 44%) minmax(420px, 56%);
+    }
+
+    /* Left Pane: Reference Image Viewer */
+    .image-pane {
+      display: none;
+      background-color: #ffffff;
+      border: 1px solid var(--sky-200);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.08);
+      position: sticky;
+      top: 10px;
+      max-height: calc(100vh - 30px);
+      flex-direction: column;
+    }
+
+    .main-workspace.split-view .image-pane {
+      display: flex;
+    }
+
+    .image-pane-head {
+      background-color: var(--sky-100);
+      border-bottom: 1px solid var(--sky-200);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .image-pane-head span {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--sky-900);
+    }
+
+    .image-pane-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .image-stage {
+      flex: 1;
+      overflow: auto;
+      padding: 14px;
+      background-color: var(--sky-50);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .image-empty {
+      background-color: #ffffff;
+      border: 2px dashed var(--sky-500);
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      max-width: 360px;
+      color: var(--slate-600);
+      font-size: 0.84rem;
+    }
+
+    .image-stage img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+      transform-origin: top center;
+      transition: transform 0.15s ease;
+    }
+
+    /* Right / Main Pane: Excel Evaluation Grid */
+    .sheet-pane {
+      flex: 1;
+      width: 100%;
+      background-color: #ffffff;
+      border: 1px solid var(--sky-200);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.06);
+    }
+
+    .formula-section {
+      padding: 10px 12px 6px;
+      background-color: #ffffff;
+    }
+
+    .cell-ref-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+
+    .cell-ref-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--sky-900);
+    }
+
+    .cell-ref-box {
+      border: 1px solid var(--sky-500);
+      background-color: var(--sky-50);
+      color: var(--sky-900);
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 2px 10px;
+      border-radius: 4px;
+      min-width: 44px;
+      text-align: center;
+    }
+
+    .fx-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .fx-tag {
+      font-style: italic;
+      font-family: Georgia, serif;
+      font-weight: 700;
+      color: var(--sky-700);
+      font-size: 0.92rem;
+      padding-left: 2px;
+    }
+
+    .fx-field {
+      flex: 1;
+      padding: 5px 10px;
+      border: 1px solid var(--border-soft);
+      border-radius: 4px;
+      font-size: 0.83rem;
+      color: var(--slate-800);
+    }
+
+    .fx-field:focus {
+      outline: none;
+      border-color: var(--sky-500);
+    }
+
+    .state-badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 4px;
+      background-color: #f1f5f9;
+      color: var(--slate-600);
+      white-space: nowrap;
+    }
+
+    .state-badge.state-ok {
+      background-color: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    .state-badge.state-err {
+      background-color: var(--err-bg);
+      color: var(--err-text);
+    }
+
+    .state-badge.state-pending {
+      background-color: var(--sky-100);
+      color: var(--sky-800);
+    }
+
+    .shortcuts-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 6px 12px;
+      background-color: var(--sky-50);
+      border-top: 1px solid var(--border-soft);
+      border-bottom: 1px solid var(--border-soft);
+      font-size: 0.76rem;
+      color: var(--slate-600);
+    }
+
+    .shortcuts-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .key-pill {
+      background-color: #ffffff;
+      border: 1px solid var(--border-soft);
+      border-radius: 3px;
+      padding: 1px 6px;
+      font-weight: 700;
+      color: var(--sky-900);
+      font-size: 0.72rem;
+    }
+
+    .swatch {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      vertical-align: -1px;
+      margin-right: 3px;
+    }
+
+    .swatch-err {
+      background-color: var(--err-bg);
+      border: 1px solid var(--err-border);
+    }
+
+    .swatch-ok {
+      background-color: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+    }
+
+    .record-indicator {
+      font-weight: 700;
+      color: var(--sky-800);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .grid-scroll {
+      overflow-x: auto;
+      overflow-y: auto;
+      max-height: 520px;
+    }
+
+    table.eval-grid {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      min-width: 520px;
+    }
+
+    table.eval-grid thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background-color: var(--sky-100);
+      color: var(--sky-900);
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 7px 6px;
+      border: 1px solid var(--border-soft);
+      text-align: center;
+    }
+
+    table.eval-grid thead th.col-num-head {
+      width: 44px;
+      background-color: var(--sky-200);
+    }
+
+    table.eval-grid tbody td.row-num-cell {
+      background-color: var(--sky-50);
+      color: var(--sky-900);
+      font-weight: 700;
+      font-size: 0.76rem;
+      text-align: center;
+      user-select: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.eval-grid tbody td {
+      border: 1px solid var(--border-soft);
+      height: 29px;
+      padding: 0;
+      background-color: #ffffff;
+    }
+
+    table.eval-grid tbody td.cell-selected {
+      outline: 2px solid var(--sky-600);
+      outline-offset: -2px;
+      z-index: 1;
+      position: relative;
+    }
+
+    /* Soft pastel evaluation colors applied only after stopping the timer */
+    table.eval-grid tbody td.is-err {
+      background-color: var(--err-bg);
+    }
+
+    table.eval-grid tbody td.is-ok {
+      background-color: var(--ok-bg);
+    }
+
+    table.eval-grid tbody input.cell-input {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: transparent;
+      padding: 0 8px;
+      font-size: 0.82rem;
+      color: var(--slate-800);
+      outline: none;
+    }
+
+    table.eval-grid tbody input.cell-input:disabled {
+      background: transparent;
+      cursor: not-allowed;
+    }
+
+    table.eval-grid tbody td.is-err input.cell-input,
+    table.eval-grid tbody td.is-err input.cell-input:disabled {
+      color: var(--err-text);
+      font-weight: 700;
+    }
+
+    table.eval-grid tbody td.is-ok input.cell-input,
+    table.eval-grid tbody td.is-ok input.cell-input:disabled {
+      color: var(--ok-text);
+      font-weight: 700;
+    }
+
+    /* Admin Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background-color: #ffffff;
+      border-radius: 10px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 35px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal-header {
+      background: linear-gradient(135deg, var(--sky-800), var(--sky-600));
+      color: #ffffff;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h2 {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .modal-content {
+      padding: 18px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .modal-footer {
+      padding: 12px 18px;
+      background-color: var(--sky-50);
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .input-group {
+      margin-bottom: 14px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--sky-900);
+      margin-bottom: 5px;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border-soft);
+      border-radius: 6px;
+      font-size: 0.88rem;
+    }
+
+    .master-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+    }
+
+    .master-table th,
+    .master-table td {
+      border: 1px solid var(--border-soft);
+      padding: 5px 8px;
+      text-align: left;
+    }
+
+    .master-table th {
+      background-color: var(--sky-100);
+      color: var(--sky-900);
+      position: sticky;
+      top: 0;
+    }
+
+    @media (max-width: 960px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .main-workspace.split-view {
+        grid-template-columns: 1fr;
+      }
+      .image-pane {
+        position: static;
+        max-height: 360px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand-block">
+        <div class="brand-badge">XLS</div>
+        <div class="brand-titles">
+          <h1>Evaluación de Digitación - Emisiones</h1>
+          <p>Digita los 35 registros en la cuadrícula de Excel (Precisión mín. requerida: 80%).</p>
+        </div>
+        <span class="mode-chip">ASPIRANTE</span>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <div class="candidate-field">
+        <label for="candidateNameInput">Nombre completo:</label>
+        <input id="candidateNameInput" type="text" placeholder="Escribe tu nombre completo..." />
+      </div>
+
+      <div class="action-buttons">
+        <label class="strict-label">
+          <input id="strictModeCheckbox" type="checkbox" />
+          Modo estricto
+        </label>
+
+        <button type="button" class="btn btn-amber" id="toggleViewerBtn">
+          🖼️ Ver / Ocultar Imagen
+        </button>
+
+        <button type="button" class="btn btn-dark" id="openAdminBtn">
+          🔒 Modo Admin
+        </button>
+
+        <button type="button" class="btn btn-white" id="exportCsvBtn">
+          📥 Exportar CSV
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="prestart-banner" id="preStartBanner">
+    <div>
+      <strong>Antes de iniciar:</strong> Tienes <strong>10 minutos</strong>. No recargues ni cambies de pestaña o ventana porque la prueba se detendrá automáticamente. Se aprueba con una precisión <strong>mayor al 80%</strong> y podrás ver tu resultado al finalizar.
+    </div>
+    <button type="button" class="btn btn-sky btn-xs" id="dismissPreStartBtn">Entendido</button>
+  </div>
+
+  <div class="notice-bar" id="noticeBar" role="status" aria-live="polite">
+    <span id="noticeMessage"></span>
+    <button type="button" class="btn btn-sky-outline btn-xs" id="closeNoticeBtn">✕</button>
+  </div>
+
+  <section class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-title">TIEMPO</div>
+      <div class="timer-flex">
+        <div class="timer-readout">
+          <div class="timer-main-row">
+            <span class="kpi-num" id="timerDisplay">00:00</span>
+            <span class="timer-state" id="timerStateLabel">Listo</span>
+          </div>
+          <div class="start-time-label" id="startTimeDisplay">Hora de inicio: --:--:--</div>
+        </div>
+        <button type="button" class="btn btn-sky" id="toggleTimerBtn">
+          ⏸️ Detener tiempo
+        </button>
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-title">ERRORES</div>
+      <div class="kpi-num errors-num" id="errorsDisplay">0</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-title">% DE PRECISIÓN, % DE ERRORES Y % EN BLANCO</div>
+      <div class="kpi-sub-row">
+        <div>
+          <span class="kpi-mini-label">Precisión</span>
+          <span class="kpi-mini-val acc" id="accuracyDisplay">0%</span>
+        </div>
+        <div>
+          <span class="kpi-mini-label">Errores</span>
+          <span class="kpi-mini-val err" id="errorPctDisplay">0%</span>
+        </div>
+        <div>
+          <span class="kpi-mini-label">% en blanco</span>
+          <span class="kpi-mini-val blank" id="blankPctDisplay">0%</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="main-workspace" id="mainWorkspace">
+    <!-- Left Pane when toggled: Reference Image Viewer -->
+    <aside class="image-pane" id="imagePane">
+      <div class="image-pane-head">
+        <span>📄 Documento de Referencia</span>
+        <div class="image-pane-tools">
+          <button type="button" class="btn btn-sky-outline btn-xs" id="zoomInBtn">🔍 +</button>
+          <button type="button" class="btn btn-sky-outline btn-xs" id="zoomOutBtn">🔍 -</button>
+          <button type="button" class="btn btn-sky-outline btn-xs" id="zoomResetBtn">↩️ 100%</button>
+          <label class="btn btn-sky btn-xs" style="cursor: pointer;">
+            📁 Cargar Imagen
+            <input type="file" id="imageFileInput" accept="image/*" style="display: none;" />
+          </label>
+        </div>
+      </div>
+      <div class="image-stage">
+        <div class="image-empty" id="imageEmptyPlaceholder">
+          <p style="font-weight: 700; color: var(--sky-900); margin-bottom: 6px;">Visor de imagen listo</p>
+          <p>Haz clic en <strong>Cargar Imagen</strong> para mostrar la lista a la izquierda mientras digitas a la derecha.</p>
+        </div>
+        <img id="referenceImage" alt="Documento de referencia de digitación" style="display: none;" />
+      </div>
+    </aside>
+
+    <!-- Right / Main Pane: Excel Evaluation Grid (2 Columns: A Documento, B Nombres y Apellidos) -->
+    <section class="sheet-pane">
+      <div class="formula-section">
+        <div class="cell-ref-line">
+          <span class="cell-ref-label">Celda:</span>
+          <span class="cell-ref-box" id="activeCellRef">A1</span>
+        </div>
+        <div class="fx-line">
+          <span class="fx-tag">fx</span>
+          <input id="formulaBarInput" type="text" class="fx-field" placeholder="Selecciona o escribe en una celda..." />
+          <span class="state-badge state-pending" id="activeCellState">Sin digitar</span>
+        </div>
+      </div>
+
+      <div class="shortcuts-bar">
+        <div class="shortcuts-left">
+          <span>Navegación:</span>
+          <span class="key-pill">Enter</span>
+          <span>baja fila,</span>
+          <span class="key-pill">Tab</span>
+          <span>pasa columna, flechas para moverse,</span>
+          <span class="key-pill">Esc</span>
+          <span>/</span>
+          <span class="key-pill">Supr</span>
+          <span>borra celda.</span>
+          <span style="margin-left: 6px;">
+            <span class="swatch swatch-err"></span>Error = Rojo
+            <span class="swatch swatch-ok"></span>Correcto = Verde
+          </span>
+        </div>
+        <div class="record-indicator" id="recordIndicator">Registro 1 de 35</div>
+      </div>
+
+      <div class="grid-scroll">
+        <table class="eval-grid">
+          <thead>
+            <tr>
+              <th class="col-num-head">#</th>
+              <th>A (DOCUMENTO)</th>
+              <th>B (NOMBRES Y APELLIDOS)</th>
+            </tr>
+          </thead>
+          <tbody id="evalGridBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- PIN-Protected Admin Modal -->
+  <div class="modal-overlay" id="adminModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="adminModalTitle">🔒 Modo Administrador</h2>
+        <button type="button" class="btn btn-sky-outline btn-xs" id="closeAdminModalBtn">✕</button>
+      </div>
+
+      <div class="modal-content" id="adminPinPanel">
+        <p style="font-size: 0.86rem; color: var(--slate-600); margin-bottom: 12px;">
+          Ingresa el PIN de administrador para inspeccionar los 35 registros de referencia o reiniciar la prueba.
+        </p>
+        <div class="input-group">
+          <label for="adminPinField">PIN:</label>
+          <input id="adminPinField" type="password" placeholder="Ingresa el PIN..." />
+        </div>
+        <p id="adminPinError" style="display: none; color: #dc2626; font-size: 0.82rem; font-weight: 700;">
+          PIN incorrecto. Inténtalo de nuevo.
+        </p>
+      </div>
+
+      <div class="modal-content" id="adminKeyPanel" style="display: none;">
+        <p style="font-size: 0.84rem; color: var(--slate-600); margin-bottom: 10px;">
+          Clave de referencia (35 registros cargados de PRUEBA DE DIGITACION.xls):
+        </p>
+        <div style="max-height: 310px; overflow-y: auto; border: 1px solid var(--border-soft); border-radius: 6px;">
+          <table class="master-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>A (DOCUMENTO)</th>
+                <th>B (NOMBRES Y APELLIDOS)</th>
+              </tr>
+            </thead>
+            <tbody id="adminKeyTbody"></tbody>
+          </table>
+        </div>
+
+        <div class="input-group" style="margin-top: 14px;">
+          <label for="newAdminPinField">Cambiar PIN de administrador:</label>
+          <input id="newAdminPinField" type="password" placeholder="Nuevo PIN (opcional)" />
+        </div>
+      </div>
+
+      <div class="modal-footer" id="adminPinFooter">
+        <button type="button" class="btn btn-sky-outline" id="cancelAdminPinBtn">Cancelar</button>
+        <button type="button" class="btn btn-sky" id="submitAdminPinBtn">Desbloquear</button>
+      </div>
+
+      <div class="modal-footer" id="adminKeyFooter" style="display: none;">
+        <button type="button" class="btn btn-danger" id="adminResetAttemptBtn">🔄 Reiniciar Prueba</button>
+        <button type="button" class="btn btn-sky-outline" id="closeAdminKeyBtn">Cerrar</button>
+        <button type="button" class="btn btn-sky" id="saveAdminPinBtn">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // Exact 35 records from PRUEBA DE DIGITACION.xls (70 total cells across 2 columns: A & B)
+      const MASTER_RECORDS = [
+        { num: 1,  doc: "66958508",   nombreApellido: "ANDREA GONZALES" },
+        { num: 2,  doc: "1142964971", nombreApellido: "LUIGI GUTIERREZ" },
+        { num: 3,  doc: "16865849",   nombreApellido: "LUIS VARGAS" },
+        { num: 4,  doc: "1114821380", nombreApellido: "LINA CANIZALES" },
+        { num: 5,  doc: "1114835610", nombreApellido: "YURANI RAMIREZ" },
+        { num: 6,  doc: "1114826516", nombreApellido: "JULIAN ANDRES SATIZABAL" },
+        { num: 7,  doc: "1114184827", nombreApellido: "CARLOS DUBAN DIAZ" },
+        { num: 8,  doc: "1107518786", nombreApellido: "MARIA KAMILA BERON REUU" },
+        { num: 9,  doc: "1143859146", nombreApellido: "ANDRES FELIPE QUINTERO" },
+        { num: 10, doc: "1144067370", nombreApellido: "MIGUEL ANGEL LOPEZ" },
+        { num: 11, doc: "1085310606", nombreApellido: "MICHAEL PANTOJA" },
+        { num: 12, doc: "1006034701", nombreApellido: "FABIANA VERA" },
+        { num: 13, doc: "1144093834", nombreApellido: "ERICK RODRIGUEZ FIGUEROA" },
+        { num: 14, doc: "1143825224", nombreApellido: "LINA MARCELA ARSE" },
+        { num: 15, doc: "1107079309", nombreApellido: "CLAUDIA MARCELA TASCON" },
+        { num: 16, doc: "16725916",   nombreApellido: "FABIO RODRIGUEZ" },
+        { num: 17, doc: "66986013",   nombreApellido: "CLAUDIA LOZANO" },
+        { num: 18, doc: "1130606664", nombreApellido: "FABIO RODRIGUEZ" },
+        { num: 19, doc: "1130589374", nombreApellido: "VANIA VILLOTA" },
+        { num: 20, doc: "1144027817", nombreApellido: "CAROLINA VARGAS" },
+        { num: 21, doc: "94552711",   nombreApellido: "LUIS ENRIQUE MEZA" },
+        { num: 22, doc: "1130675464", nombreApellido: "PAOLA LOPEZ" },
+        { num: 23, doc: "1111565753", nombreApellido: "ISABEL CASTILLO" },
+        { num: 24, doc: "94503483",   nombreApellido: "JHON QUIMBAYO" },
+        { num: 25, doc: "TI",        nombreApellido: "DIEGO MORALES" },
+        { num: 26, doc: "1107043287", nombreApellido: "JUAN SEBASTIAN LOPEZ" },
+        { num: 27, doc: "1006055138", nombreApellido: "JHON QUIMBAYO" },
+        { num: 28, doc: "79740658",   nombreApellido: "RODRIGO LOPEZ" },
+        { num: 29, doc: "1026258282", nombreApellido: "PAOLA ANGEL" },
+        { num: 30, doc: "1016078265", nombreApellido: "DANIELA LOPEZ" },
+        { num: 31, doc: "1022427955", nombreApellido: "JULIAN BARRETO" },
+        { num: 32, doc: "1128384042", nombreApellido: "SANDRA MONTOYA" },
+        { num: 33, doc: "1144041250", nombreApellido: "DAVID OSPINA" },
+        { num: 34, doc: "1107507148", nombreApellido: "JOHAN YEILA" },
+        { num: 35, doc: "1192921316", nombreApellido: "CAMILA HERNANDEZ" }
+      ];
+
+      const FIELDS = ["doc", "nombreApellido"];
+      const COL_HEADERS = ["A", "B"];
+      const MAX_TEST_SECONDS = 10 * 60; // 10 minutos = 600 segundos
+      const MIN_ACCURACY_TO_PASS = 80; // Umbral de aprobación = 80%
+      const STORAGE_KEY = "eval_digitacion_emisiones_state_v2_2cols";
+
+      let adminPin = "4934";
+      let totalSeconds = 0;
+      let timerRunning = false;
+      let attemptFinalized = false;
+      let startTimeStr = "";
+      let activeRow = 0;
+      let activeCol = 0;
+      let imageZoom = 1;
+      let noticeTimer = null;
+
+      function savePersistedState() {
+        try {
+          const cells = [];
+          for (let r = 0; r < MASTER_RECORDS.length; r++) {
+            const rowVals = [];
+            for (let c = 0; c < FIELDS.length; c++) {
+              const inp = document.querySelector(`input.cell-input[data-r="${r}"][data-c="${c}"]`);
+              rowVals.push(inp ? inp.value : "");
+            }
+            cells.push(rowVals);
+          }
+
+          const payload = {
+            candidateName: document.getElementById("candidateNameInput")?.value || "",
+            strictMode: Boolean(document.getElementById("strictModeCheckbox")?.checked),
+            adminPin,
+            totalSeconds,
+            timerRunning,
+            attemptFinalized,
+            startTimeStr,
+            activeRow,
+            activeCol,
+            cells
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch (_err) {
+          // Ignorar errores de almacenamiento
+        }
+      }
+
+      function loadPersistedState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            return false;
+          }
+          const data = JSON.parse(raw);
+          if (!data || typeof data !== "object") {
+            return false;
+          }
+
+          if (typeof data.adminPin === "string" && data.adminPin.trim() !== "") {
+            adminPin = data.adminPin;
+          }
+          if (typeof data.candidateName === "string") {
+            document.getElementById("candidateNameInput").value = data.candidateName;
+          }
+          if (typeof data.strictMode === "boolean") {
+            document.getElementById("strictModeCheckbox").checked = data.strictMode;
+          }
+
+          totalSeconds = Math.max(0, Math.min(MAX_TEST_SECONDS, Number(data.totalSeconds) || 0));
+          attemptFinalized = Boolean(data.attemptFinalized);
+          timerRunning = attemptFinalized ? false : Boolean(data.timerRunning);
+          startTimeStr = typeof data.startTimeStr === "string" ? data.startTimeStr : "";
+          activeRow = Math.max(0, Math.min(MASTER_RECORDS.length - 1, Number(data.activeRow) || 0));
+          activeCol = Math.max(0, Math.min(FIELDS.length - 1, Number(data.activeCol) || 0));
+
+          if (Array.isArray(data.cells)) {
+            for (let r = 0; r < MASTER_RECORDS.length; r++) {
+              const rowArr = Array.isArray(data.cells[r]) ? data.cells[r] : [];
+              for (let c = 0; c < FIELDS.length; c++) {
+                const inp = document.querySelector(`input.cell-input[data-r="${r}"][data-c="${c}"]`);
+                if (inp) {
+                  inp.value = typeof rowArr[c] === "string" ? rowArr[c] : "";
+                }
+              }
+            }
+          }
+
+          return true;
+        } catch (_err) {
+          return false;
+        }
+      }
+
+      function formatClockTime(dateObj) {
+        return dateObj.toLocaleTimeString("es-CO", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false
+        });
+      }
+
+      function refreshStartTimeUI() {
+        const el = document.getElementById("startTimeDisplay");
+        if (el) {
+          el.textContent = startTimeStr ? `Hora de inicio: ${startTimeStr}` : "Hora de inicio: --:--:--";
+        }
+      }
+
+      function showNotice(text, type = "normal", persistent = false) {
+        const bar = document.getElementById("noticeBar");
+        const msg = document.getElementById("noticeMessage");
+        msg.textContent = text;
+        bar.className = "notice-bar show";
+        if (type === "approved") {
+          bar.classList.add("notice-approved");
+        } else if (type === "rejected") {
+          bar.classList.add("notice-rejected");
+        }
+
+        if (noticeTimer) {
+          clearTimeout(noticeTimer);
+          noticeTimer = null;
+        }
+
+        if (!persistent) {
+          noticeTimer = setTimeout(() => {
+            bar.classList.remove("show");
+          }, 5000);
+        }
+      }
+
+      function formatMMSS(seconds) {
+        const safeSec = Math.max(0, Math.floor(seconds));
+        const mins = String(Math.floor(safeSec / 60)).padStart(2, "0");
+        const rem = String(safeSec % 60).padStart(2, "0");
+        return `${mins}:${rem}`;
+      }
+
+      function refreshTimerUI() {
+        document.getElementById("timerDisplay").textContent = formatMMSS(totalSeconds);
+        const btn = document.getElementById("toggleTimerBtn");
+        const label = document.getElementById("timerStateLabel");
+
+        label.classList.remove("is-finalized");
+
+        if (attemptFinalized) {
+          timerRunning = false;
+          btn.disabled = true;
+          btn.textContent = "⏹️ Tiempo detenido";
+          label.textContent = totalSeconds >= MAX_TEST_SECONDS ? "Tiempo agotado (10:00)" : "Finalizado";
+          label.classList.add("is-finalized");
+        } else {
+          btn.disabled = false;
+          btn.textContent = "⏸️ Detener tiempo";
+          label.textContent = timerRunning ? "En curso" : "Listo";
+        }
+        refreshStartTimeUI();
+      }
+
+      function applyCellLockState() {
+        document.querySelectorAll("input.cell-input").forEach((inp) => {
+          inp.disabled = attemptFinalized;
+        });
+        document.getElementById("formulaBarInput").disabled = attemptFinalized;
+      }
+
+      function startTimerIfNeeded() {
+        if (attemptFinalized) {
+          return;
+        }
+        if (totalSeconds >= MAX_TEST_SECONDS) {
+          stopAndEvaluateAttempt(true);
+          return;
+        }
+        if (!startTimeStr) {
+          startTimeStr = formatClockTime(new Date());
+          refreshStartTimeUI();
+        }
+        if (!timerRunning) {
+          timerRunning = true;
+          refreshTimerUI();
+        }
+        savePersistedState();
+      }
+
+      function stopAndEvaluateAttempt(isTimeout = false, reasonMessage = "") {
+        if (attemptFinalized) {
+          return;
+        }
+        attemptFinalized = true;
+        timerRunning = false;
+        applyCellLockState();
+        refreshTimerUI();
+        const metrics = recalculateGridAndMetrics();
+
+        const pass = metrics.accuracyPct > MIN_ACCURACY_TO_PASS;
+        const statusMsg = pass
+          ? `🎉 PRUEBA APROBADA — Precisión: ${metrics.accuracyPct}% (Requerido: mayor al ${MIN_ACCURACY_TO_PASS}%)`
+          : `❌ PRUEBA NO APROBADA — Precisión: ${metrics.accuracyPct}% (Requerido: mayor al ${MIN_ACCURACY_TO_PASS}%)`;
+
+        let prefix = "";
+        if (reasonMessage) {
+          prefix = `${reasonMessage} `;
+        } else if (isTimeout) {
+          prefix = "Se cumplieron los 10 minutos. ";
+        }
+        showNotice(`${prefix}${statusMsg}`, pass ? "approved" : "rejected", true);
+        savePersistedState();
+      }
+
+      function normalizeValue(val, strict) {
+        const raw = val ?? "";
+        if (strict) {
+          return raw;
+        }
+        return raw.toUpperCase();
+      }
+
+      function evaluateCellValue(rowIdx, colIdx) {
+        const input = document.querySelector(`input.cell-input[data-r="${rowIdx}"][data-c="${colIdx}"]`);
+        if (!input || input.value === "") {
+          return "empty";
+        }
+        const strict = document.getElementById("strictModeCheckbox").checked;
+        const field = FIELDS[colIdx];
+        const typedNorm = normalizeValue(input.value, strict);
+        const expectedNorm = normalizeValue(MASTER_RECORDS[rowIdx][field], strict);
+        return typedNorm === expectedNorm ? "ok" : "err";
+      }
+
+      function updateFormulaAndBadge() {
+        const input = document.querySelector(`input.cell-input[data-r="${activeRow}"][data-c="${activeCol}"]`);
+        const ref = `${COL_HEADERS[activeCol]}${activeRow + 1}`;
+
+        document.getElementById("activeCellRef").textContent = ref;
+        document.getElementById("recordIndicator").textContent = `Registro ${activeRow + 1} de ${MASTER_RECORDS.length}`;
+
+        const fxInput = document.getElementById("formulaBarInput");
+        fxInput.value = input ? input.value : "";
+
+        document.querySelectorAll("table.eval-grid tbody td.cell-selected").forEach((cell) => {
+          cell.classList.remove("cell-selected");
+        });
+
+        const selectedTd = document.getElementById(`cell-${activeRow}-${activeCol}`);
+        if (selectedTd) {
+          selectedTd.classList.add("cell-selected");
+        }
+
+        const badge = document.getElementById("activeCellState");
+        badge.classList.remove("state-ok", "state-err", "state-pending");
+
+        if (!attemptFinalized) {
+          badge.textContent = input && input.value !== "" ? "Digitado" : "Sin digitar";
+          badge.classList.add("state-pending");
+        } else {
+          const st = evaluateCellValue(activeRow, activeCol);
+          if (st === "empty") {
+            badge.textContent = "Sin digitar";
+          } else if (st === "ok") {
+            badge.textContent = "Correcto";
+            badge.classList.add("state-ok");
+          } else {
+            badge.textContent = "Error";
+            badge.classList.add("state-err");
+          }
+        }
+      }
+
+      function recalculateGridAndMetrics() {
+        let errorCount = 0;
+        let correctCount = 0;
+        let blankCount = 0;
+        const totalCells = MASTER_RECORDS.length * FIELDS.length; // 70 cells (35 x 2)
+
+        for (let r = 0; r < MASTER_RECORDS.length; r++) {
+          for (let c = 0; c < FIELDS.length; c++) {
+            const td = document.getElementById(`cell-${r}-${c}`);
+            const st = evaluateCellValue(r, c);
+
+            td.classList.remove("is-ok", "is-err");
+
+            if (st === "ok") {
+              correctCount++;
+            } else if (st === "err") {
+              errorCount++;
+            } else {
+              blankCount++;
+            }
+
+            if (attemptFinalized) {
+              if (st === "ok") {
+                td.classList.add("is-ok");
+              } else if (st === "err") {
+                td.classList.add("is-err");
+              }
+            }
+          }
+        }
+
+        const accuracyPct = Math.round((correctCount / totalCells) * 100);
+        const errorPct = Math.round((errorCount / totalCells) * 100);
+        const blankPct = Math.round((blankCount / totalCells) * 100);
+
+        if (attemptFinalized) {
+          document.getElementById("errorsDisplay").textContent = String(errorCount);
+          document.getElementById("accuracyDisplay").textContent = `${accuracyPct}%`;
+          document.getElementById("errorPctDisplay").textContent = `${errorPct}%`;
+          document.getElementById("blankPctDisplay").textContent = `${blankPct}%`;
+        } else {
+          document.getElementById("errorsDisplay").textContent = "0";
+          document.getElementById("accuracyDisplay").textContent = "0%";
+          document.getElementById("errorPctDisplay").textContent = "0%";
+          document.getElementById("blankPctDisplay").textContent = "0%";
+        }
+
+        updateFormulaAndBadge();
+        return { accuracyPct, errorPct, blankPct, correctCount, errorCount, blankCount };
+      }
+
+      function moveToCell(rowIdx, colIdx) {
+        const clampedR = Math.max(0, Math.min(MASTER_RECORDS.length - 1, rowIdx));
+        const clampedC = Math.max(0, Math.min(FIELDS.length - 1, colIdx));
+        activeRow = clampedR;
+        activeCol = clampedC;
+
+        const targetInput = document.querySelector(`input.cell-input[data-r="${clampedR}"][data-c="${clampedC}"]`);
+        if (targetInput) {
+          targetInput.focus();
+          targetInput.scrollIntoView({ block: "nearest", inline: "nearest" });
+        }
+        updateFormulaAndBadge();
+        savePersistedState();
+      }
+
+      function handleCellKeyDown(event, rowIdx, colIdx) {
+        if (attemptFinalized) {
+          event.preventDefault();
+          return;
+        }
+        const input = event.currentTarget;
+
+        if (event.key === "Escape" || event.key === "Delete") {
+          event.preventDefault();
+          input.value = "";
+          recalculateGridAndMetrics();
+          savePersistedState();
+        } else if (event.key === "Enter") {
+          event.preventDefault();
+          if (event.shiftKey) {
+            moveToCell(rowIdx - 1, colIdx);
+          } else if (rowIdx < MASTER_RECORDS.length - 1) {
+            moveToCell(rowIdx + 1, colIdx);
+          } else if (colIdx < FIELDS.length - 1) {
+            moveToCell(0, colIdx + 1);
+          }
+        } else if (event.key === "ArrowDown") {
+          event.preventDefault();
+          moveToCell(rowIdx + 1, colIdx);
+        } else if (event.key === "ArrowUp") {
+          event.preventDefault();
+          moveToCell(rowIdx - 1, colIdx);
+        } else if (event.key === "Tab") {
+          event.preventDefault();
+          if (event.shiftKey) {
+            if (colIdx > 0) {
+              moveToCell(rowIdx, colIdx - 1);
+            } else if (rowIdx > 0) {
+              moveToCell(rowIdx - 1, FIELDS.length - 1);
+            }
+          } else if (colIdx < FIELDS.length - 1) {
+            moveToCell(rowIdx, colIdx + 1);
+          } else if (rowIdx < MASTER_RECORDS.length - 1) {
+            moveToCell(rowIdx + 1, 0);
+          }
+        } else if (event.key === "ArrowRight") {
+          const atEnd = input.selectionStart === input.value.length && input.selectionEnd === input.value.length;
+          if (input.value.length === 0 || atEnd) {
+            if (colIdx < FIELDS.length - 1) {
+              event.preventDefault();
+              moveToCell(rowIdx, colIdx + 1);
+            }
+          }
+        } else if (event.key === "ArrowLeft") {
+          const atStart = input.selectionStart === 0 && input.selectionEnd === 0;
+          if (input.value.length === 0 || atStart) {
+            if (colIdx > 0) {
+              event.preventDefault();
+              moveToCell(rowIdx, colIdx - 1);
+            }
+          }
+        }
+      }
+
+      function buildEvaluationGrid() {
+        const tbody = document.getElementById("evalGridBody");
+        tbody.innerHTML = "";
+
+        MASTER_RECORDS.forEach((rec, rIdx) => {
+          const tr = document.createElement("tr");
+
+          const numTd = document.createElement("td");
+          numTd.className = "row-num-cell";
+          numTd.textContent = String(rec.num);
+          tr.appendChild(numTd);
+
+          FIELDS.forEach((_field, cIdx) => {
+            const td = document.createElement("td");
+            td.id = `cell-${rIdx}-${cIdx}`;
+
+            const input = document.createElement("input");
+            input.type = "text";
+            input.className = "cell-input";
+            input.dataset.r = String(rIdx);
+            input.dataset.c = String(cIdx);
+            input.setAttribute("aria-label", `${COL_HEADERS[cIdx]}${rIdx + 1}`);
+
+            input.addEventListener("focus", () => {
+              activeRow = rIdx;
+              activeCol = cIdx;
+              updateFormulaAndBadge();
+            });
+
+            input.addEventListener("input", () => {
+              if (attemptFinalized) {
+                return;
+              }
+              startTimerIfNeeded();
+              recalculateGridAndMetrics();
+              savePersistedState();
+            });
+
+            input.addEventListener("paste", (e) => {
+              e.preventDefault();
+              showNotice("No se permite pegar texto; debes digitar el dato manualmente.", "normal", false);
+            });
+
+            input.addEventListener("keydown", (e) => {
+              handleCellKeyDown(e, rIdx, cIdx);
+            });
+
+            td.appendChild(input);
+            tr.appendChild(td);
+          });
+
+          tbody.appendChild(tr);
+        });
+      }
+
+      function clearPractice() {
+        attemptFinalized = false;
+        timerRunning = false;
+        totalSeconds = 0;
+        startTimeStr = "";
+        applyCellLockState();
+
+        const candidateInput = document.getElementById("candidateNameInput");
+        if (candidateInput) {
+          candidateInput.value = "";
+        }
+
+        document.querySelectorAll("input.cell-input").forEach((inp) => {
+          inp.value = "";
+        });
+
+        document.getElementById("preStartBanner")?.classList.remove("hidden");
+
+        refreshTimerUI();
+        activeRow = 0;
+        activeCol = 0;
+        recalculateGridAndMetrics();
+        if (candidateInput) {
+          candidateInput.focus({ preventScroll: true });
+        }
+        savePersistedState();
+        showNotice("Prueba reiniciada por el administrador. El tiempo arrancará cuando comiences a digitar (máx. 10:00).", "normal", false);
+      }
+
+      function escapeCsv(val) {
+        const str = String(val ?? "");
+        return `"${str.replace(/"/g, '""')}"`;
+      }
+
+      function exportCsv() {
+        try {
+          const candidateName = document.getElementById("candidateNameInput").value.trim() || "SIN NOMBRE";
+          const formattedTime = formatMMSS(totalSeconds);
+          const errorsVal = document.getElementById("errorsDisplay").textContent;
+          const accuracyVal = document.getElementById("accuracyDisplay").textContent;
+          const errorPctVal = document.getElementById("errorPctDisplay").textContent;
+          const blankPctVal = document.getElementById("blankPctDisplay").textContent;
+          const numAccuracy = parseInt(accuracyVal, 10) || 0;
+          const resultStr = numAccuracy > MIN_ACCURACY_TO_PASS ? "APROBADO" : "NO APROBADO";
+
+          const lines = [];
+          lines.push([
+            "Aspirante",
+            candidateName,
+            "Resultado",
+            resultStr,
+            "Hora Inicio",
+            startTimeStr || "--:--:--",
+            "Tiempo (MM:SS)",
+            formattedTime,
+            "Errores",
+            errorsVal,
+            "% Precision",
+            accuracyVal,
+            "% Errores",
+            errorPctVal,
+            "% En Blanco",
+            blankPctVal
+          ].map(escapeCsv).join(","));
+
+          lines.push([
+            "Registro",
+            "A (DOCUMENTO)",
+            "B (NOMBRES Y APELLIDOS)",
+            "Estado A",
+            "Estado B"
+          ].map(escapeCsv).join(","));
+
+          for (let r = 0; r < MASTER_RECORDS.length; r++) {
+            const docText = document.querySelector(`input.cell-input[data-r="${r}"][data-c="0"]`).value;
+            const nomApeText = document.querySelector(`input.cell-input[data-r="${r}"][data-c="1"]`).value;
+
+            const stA = evaluateCellValue(r, 0).toUpperCase();
+            const stB = evaluateCellValue(r, 1).toUpperCase();
+
+            lines.push([r + 1, docText, nomApeText, stA, stB].map(escapeCsv).join(","));
+          }
+
+          const safeSlug = candidateName
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/gi, "_")
+            .replace(/^_|_$/g, "") || "aspirante";
+
+          const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `evaluacion_digitacion_${safeSlug}.csv`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+
+          showNotice(`CSV exportado correctamente para ${candidateName}.`, "normal", false);
+        } catch (_err) {
+          showNotice("No se pudo exportar el archivo CSV.", "normal", false);
+        }
+      }
+
+      function toggleImageViewer() {
+        document.getElementById("mainWorkspace").classList.toggle("split-view");
+      }
+
+      function applyImageZoom() {
+        document.getElementById("referenceImage").style.transform = `scale(${imageZoom})`;
+      }
+
+      function handleImageUpload(event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) {
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = document.getElementById("referenceImage");
+          img.src = ev.target.result;
+          img.style.display = "block";
+          document.getElementById("imageEmptyPlaceholder").style.display = "none";
+          imageZoom = 1;
+          applyImageZoom();
+          showNotice(`Imagen cargada: ${file.name}`, "normal", false);
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function openAdminModal() {
+        document.getElementById("adminModal").classList.add("open");
+        document.getElementById("adminPinField").value = "";
+        document.getElementById("adminPinError").style.display = "none";
+        document.getElementById("adminPinPanel").style.display = "block";
+        document.getElementById("adminPinFooter").style.display = "flex";
+        document.getElementById("adminKeyPanel").style.display = "none";
+        document.getElementById("adminKeyFooter").style.display = "none";
+        document.getElementById("adminModalTitle").textContent = "🔒 Modo Administrador";
+        setTimeout(() => document.getElementById("adminPinField").focus(), 40);
+      }
+
+      function closeAdminModal() {
+        document.getElementById("adminModal").classList.remove("open");
+      }
+
+      function renderAdminKeyTable() {
+        const tbody = document.getElementById("adminKeyTbody");
+        tbody.innerHTML = "";
+        MASTER_RECORDS.forEach((item) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td>${item.num}</td><td>${item.doc}</td><td>${item.nombreApellido}</td>`;
+          tbody.appendChild(tr);
+        });
+      }
+
+      function verifyAdminPin() {
+        const entered = document.getElementById("adminPinField").value;
+        if (entered === adminPin) {
+          document.getElementById("adminPinError").style.display = "none";
+          document.getElementById("adminPinPanel").style.display = "none";
+          document.getElementById("adminPinFooter").style.display = "none";
+          document.getElementById("adminKeyPanel").style.display = "block";
+          document.getElementById("adminKeyFooter").style.display = "flex";
+          document.getElementById("adminModalTitle").textContent = "🔓 Clave de 35 Registros";
+          renderAdminKeyTable();
+        } else {
+          document.getElementById("adminPinError").style.display = "block";
+        }
+      }
+
+      function saveAdminPin() {
+        const updated = document.getElementById("newAdminPinField").value.trim();
+        if (updated !== "") {
+          adminPin = updated;
+          document.getElementById("newAdminPinField").value = "";
+          showNotice("PIN de administrador actualizado.", "normal", false);
+        }
+        savePersistedState();
+        closeAdminModal();
+      }
+
+      function isDevToolsShortcut(e) {
+        const key = (e.key || "").toUpperCase();
+        if (key === "F12") {
+          return true;
+        }
+        if (e.ctrlKey && e.shiftKey && (key === "I" || key === "J" || key === "C")) {
+          return true;
+        }
+        if (e.metaKey && e.altKey && (key === "I" || key === "J" || key === "C")) {
+          return true;
+        }
+        return false;
+      }
+
+      function bindEvents() {
+        document.getElementById("dismissPreStartBtn").addEventListener("click", () => {
+          document.getElementById("preStartBanner")?.classList.add("hidden");
+          const firstCell = document.querySelector('input.cell-input[data-r="0"][data-c="0"]');
+          if (firstCell && !attemptFinalized) {
+            firstCell.focus({ preventScroll: true });
+          }
+        });
+
+        document.getElementById("toggleTimerBtn").addEventListener("click", () => stopAndEvaluateAttempt(false));
+        document.getElementById("candidateNameInput").addEventListener("input", () => {
+          savePersistedState();
+        });
+        document.getElementById("strictModeCheckbox").addEventListener("change", () => {
+          if (attemptFinalized) {
+            recalculateGridAndMetrics();
+          }
+          savePersistedState();
+        });
+        document.getElementById("toggleViewerBtn").addEventListener("click", toggleImageViewer);
+        document.getElementById("imageFileInput").addEventListener("change", handleImageUpload);
+
+        document.getElementById("zoomInBtn").addEventListener("click", () => {
+          imageZoom = Math.min(2.5, Number((imageZoom + 0.15).toFixed(2)));
+          applyImageZoom();
+        });
+
+        document.getElementById("zoomOutBtn").addEventListener("click", () => {
+          imageZoom = Math.max(0.5, Number((imageZoom - 0.15).toFixed(2)));
+          applyImageZoom();
+        });
+
+        document.getElementById("zoomResetBtn").addEventListener("click", () => {
+          imageZoom = 1;
+          applyImageZoom();
+        });
+
+        document.getElementById("formulaBarInput").addEventListener("paste", (e) => {
+          e.preventDefault();
+          showNotice("No se permite pegar texto; debes digitar el dato manualmente.", "normal", false);
+        });
+
+        document.getElementById("formulaBarInput").addEventListener("input", (e) => {
+          if (attemptFinalized) {
+            e.target.value = document.querySelector(`input.cell-input[data-r="${activeRow}"][data-c="${activeCol}"]`)?.value || "";
+            return;
+          }
+          const cellInp = document.querySelector(`input.cell-input[data-r="${activeRow}"][data-c="${activeCol}"]`);
+          if (cellInp) {
+            cellInp.value = e.target.value;
+          }
+          startTimerIfNeeded();
+          recalculateGridAndMetrics();
+          savePersistedState();
+        });
+
+        document.getElementById("formulaBarInput").addEventListener("keydown", (e) => {
+          if (attemptFinalized) {
+            e.preventDefault();
+            return;
+          }
+          if (e.key === "Escape" || e.key === "Delete") {
+            e.preventDefault();
+            e.target.value = "";
+            const cellInp = document.querySelector(`input.cell-input[data-r="${activeRow}"][data-c="${activeCol}"]`);
+            if (cellInp) {
+              cellInp.value = "";
+            }
+            recalculateGridAndMetrics();
+            savePersistedState();
+          } else if (e.key === "Enter") {
+            e.preventDefault();
+            moveToCell(activeRow + 1, activeCol);
+          }
+        });
+
+        // Detener la prueba automáticamente si presionan F12 / Ctrl+Shift+I / Ctrl+Shift+J / Ctrl+Shift+C
+        document.addEventListener("keydown", (e) => {
+          if (isDevToolsShortcut(e)) {
+            e.preventDefault();
+            if (!attemptFinalized && (timerRunning || startTimeStr)) {
+              stopAndEvaluateAttempt(false, "Prueba detenida automáticamente por intento de abrir herramientas de desarrollador (F12).");
+            }
+          }
+        }, true);
+
+        // Detener la prueba automáticamente solo si cambian de pestaña mientras la prueba está en curso
+        document.addEventListener("visibilitychange", () => {
+          const modalOpen = document.getElementById("adminModal")?.classList.contains("open");
+          if (document.hidden && !attemptFinalized && timerRunning && !modalOpen) {
+            stopAndEvaluateAttempt(false, "Prueba detenida automáticamente porque cambiaste de pestaña o ventana.");
+          }
+        });
+
+        document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
+        document.getElementById("closeNoticeBtn").addEventListener("click", () => {
+          document.getElementById("noticeBar").classList.remove("show");
+        });
+
+        document.getElementById("openAdminBtn").addEventListener("click", openAdminModal);
+        document.getElementById("closeAdminModalBtn").addEventListener("click", closeAdminModal);
+        document.getElementById("cancelAdminPinBtn").addEventListener("click", closeAdminModal);
+        document.getElementById("closeAdminKeyBtn").addEventListener("click", closeAdminModal);
+        document.getElementById("submitAdminPinBtn").addEventListener("click", verifyAdminPin);
+        document.getElementById("saveAdminPinBtn").addEventListener("click", saveAdminPin);
+        document.getElementById("adminResetAttemptBtn").addEventListener("click", () => {
+          clearPractice();
+          closeAdminModal();
+        });
+        document.getElementById("adminPinField").addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            verifyAdminPin();
+          }
+        });
+      }
+
+      window.addEventListener("DOMContentLoaded", () => {
+        buildEvaluationGrid();
+        bindEvents();
+        const restored = loadPersistedState();
+        applyCellLockState();
+        refreshTimerUI();
+        const metrics = recalculateGridAndMetrics();
+
+        if (restored && attemptFinalized) {
+          const pass = metrics.accuracyPct > MIN_ACCURACY_TO_PASS;
+          const statusMsg = pass
+            ? `🎉 PRUEBA APROBADA — Precisión: ${metrics.accuracyPct}% (Requerido: mayor al ${MIN_ACCURACY_TO_PASS}%)`
+            : `❌ PRUEBA NO APROBADA — Precisión: ${metrics.accuracyPct}% (Requerido: mayor al ${MIN_ACCURACY_TO_PASS}%)`;
+          showNotice(`Resultado conservado tras recargar. ${statusMsg}`, pass ? "approved" : "rejected", true);
+        }
+
+        setInterval(() => {
+          if (!timerRunning || attemptFinalized) {
+            return;
+          }
+          totalSeconds++;
+          if (totalSeconds >= MAX_TEST_SECONDS) {
+            totalSeconds = MAX_TEST_SECONDS;
+            stopAndEvaluateAttempt(true);
+            return;
+          }
+          refreshTimerUI();
+          savePersistedState();
+        }, 1000);
+      });
+    })();
+  </script>
+</body>
+</html>
